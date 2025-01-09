@@ -4,6 +4,8 @@
 #include "PsychicCore.h"
 #include "PsychicRequest.h"
 
+#ifdef CONFIG_HTTPD_WS_SUPPORT
+
 class PsychicWebSocketRequest;
 class PsychicWebSocketClient;
 
@@ -16,7 +18,7 @@ class PsychicWebSocketClient : public PsychicClient
   public:
     PsychicWebSocketClient(PsychicClient *client);
     ~PsychicWebSocketClient();
-    
+
     esp_err_t sendMessage(httpd_ws_frame_t * ws_pkt);
     esp_err_t sendMessage(httpd_ws_type_t op, const void *data, size_t len);
     esp_err_t sendMessage(const char *buf);
@@ -67,4 +69,5 @@ class PsychicWebSocketHandler : public PsychicHandler {
     void sendAll(const char *buf);
 };
 
+#endif // CONFIG_HTTPD_WS_SUPPORT
 #endif // PsychicWebSocket_h

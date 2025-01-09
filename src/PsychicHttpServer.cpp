@@ -3,7 +3,9 @@
 #include "PsychicHandler.h"
 #include "PsychicWebHandler.h"
 #include "PsychicStaticFileHandler.h"
+// #ifdef CONFIG_HTTPD_WS_SUPPORT
 #include "PsychicWebSocket.h"
+// #endif
 #include "PsychicJson.h"
 #include "WiFi.h"
 
@@ -16,7 +18,7 @@ PsychicHttpServer::PsychicHttpServer() :
 
   defaultEndpoint = new PsychicEndpoint(this, HTTP_GET, "");
   onNotFound(PsychicHttpServer::defaultNotFoundHandler);
-  
+
   //for a regular server
   config = HTTPD_DEFAULT_CONFIG();
   config.open_fn = PsychicHttpServer::openCallback;
@@ -87,7 +89,7 @@ esp_err_t PsychicHttpServer::_start()
   // Register handler
   ret = httpd_register_err_handler(server, HTTPD_404_NOT_FOUND, PsychicHttpServer::notFoundHandler);
   if (ret != ESP_OK)
-    ESP_LOGE(PH_TAG, "Add 404 handler failed (%s)", esp_err_to_name(ret)); 
+    ESP_LOGE(PH_TAG, "Add 404 handler failed (%s)", esp_err_to_name(ret));
 
   return ret;
 }
@@ -98,7 +100,7 @@ esp_err_t PsychicHttpServer::_startServer() {
 
 void PsychicHttpServer::stop()
 {
-  httpd_stop(this->server);  
+  httpd_stop(this->server);
 }
 
 PsychicHandler& PsychicHttpServer::addHandler(PsychicHandler* handler){
@@ -139,11 +141,14 @@ PsychicEndpoint* PsychicHttpServer::on(const char* uri, http_method method, Psyc
     .uri      = uri,
     .method   = method,
     .handler  = PsychicEndpoint::requestCallback,
-    .user_ctx = endpoint,
+    .user_ctx = endpoint
+  #ifdef CONFIG_HTTPD_WS_SUPPORT
+    ,
     .is_websocket = handler->isWebSocket(),
     .supported_subprotocol = handler->getSubprotocol()
+  #endif
   };
-  
+
   // Register endpoint with ESP-IDF server
   esp_err_t ret = httpd_register_uri_handler(this->server, &my_uri);
   if (ret != ESP_OK)

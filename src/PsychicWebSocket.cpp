@@ -1,5 +1,7 @@
 #include "PsychicWebSocket.h"
 
+#ifdef CONFIG_HTTPD_WS_SUPPORT
+
 /*************************************/
 /*  PsychicWebSocketRequest      */
 /*************************************/
@@ -21,7 +23,7 @@ PsychicWebSocketClient * PsychicWebSocketRequest::client() {
 esp_err_t PsychicWebSocketRequest::reply(httpd_ws_frame_t * ws_pkt)
 {
   return httpd_ws_send_frame(this->_req, ws_pkt);
-} 
+}
 
 esp_err_t PsychicWebSocketRequest::reply(httpd_ws_type_t op, const void *data, size_t len)
 {
@@ -55,7 +57,7 @@ PsychicWebSocketClient::~PsychicWebSocketClient() {
 esp_err_t PsychicWebSocketClient::sendMessage(httpd_ws_frame_t * ws_pkt)
 {
   return httpd_ws_send_frame_async(this->server(), this->socket(), ws_pkt);
-} 
+}
 
 esp_err_t PsychicWebSocketClient::sendMessage(httpd_ws_type_t op, const void *data, size_t len)
 {
@@ -198,7 +200,7 @@ esp_err_t PsychicWebSocketHandler::handleRequest(PsychicRequest *request)
   //logging housekeeping
   if (ret != ESP_OK)
     ESP_LOGE(PH_TAG, "httpd_ws_send_frame failed with %s", esp_err_to_name(ret));
-    // ESP_LOGD(PH_TAG, "ws_handler: httpd_handle_t=%p, sockfd=%d, client_info:%d", 
+    // ESP_LOGD(PH_TAG, "ws_handler: httpd_handle_t=%p, sockfd=%d, client_info:%d",
     //   request->server(),
     //   httpd_req_to_sockfd(request->request()),
     //   httpd_ws_get_fd_info(request->server()->server, httpd_req_to_sockfd(request->request())));
@@ -256,3 +258,5 @@ void PsychicWebSocketHandler::sendAll(const char *buf)
 {
   this->sendAll(HTTPD_WS_TYPE_TEXT, buf, strlen(buf));
 }
+
+#endif // CONFIG_HTTPD_WS_SUPPORT
