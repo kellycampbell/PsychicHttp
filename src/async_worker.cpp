@@ -119,15 +119,15 @@ void start_async_req_workers(void)
 }
 
 /****
- * 
+ *
  * This code is backported from the 5.1.x branch
- * 
+ *
 ****/
 
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 
 /* Calculate the maximum size needed for the scratch buffer */
-#define HTTPD_SCRATCH_BUF  MAX(HTTPD_MAX_REQ_HDR_LEN, HTTPD_MAX_URI_LEN)
+#define HTTPD_SCRATCH_BUF  MAX(CONFIG_HTTPD_MAX_REQ_HDR_LEN, CONFIG_HTTPD_MAX_URI_LEN)
 
 /**
  * @brief   Auxiliary data structure for use during reception and processing
@@ -179,7 +179,7 @@ esp_err_t httpd_req_async_handler_begin(httpd_req_t *r, httpd_req_t **out)
     // not available in 4.4.x
     // mark socket as "in use"
     // struct httpd_req_aux *ra = r->aux;
-    //ra->sd->for_async_req = true; 
+    //ra->sd->for_async_req = true;
 
     *out = async;
 
