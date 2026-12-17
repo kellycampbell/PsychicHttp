@@ -1,5 +1,8 @@
 #include "PsychicMiddlewares.h"
 
+namespace psychic
+{
+
 #ifdef ARDUINO
 void LoggingMiddleware::setOutput(Print& output)
 {
@@ -197,3 +200,5 @@ esp_err_t CorsMiddleware::run(PsychicRequest* request, PsychicResponse* response
   }
   return next();
 }
+
+} // namespace psychic

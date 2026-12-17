@@ -8,6 +8,14 @@
 #endif
 #include <http_status.h>
 
+// Fork patch: these three are in the psychic namespace because arduino-esp32 3.x's WebServer library
+// defines classes with the same names in the global namespace. As an ESP-IDF component, arduino-esp32
+// links all of its libraries, and with identical symbol names the linker silently resolved calls to the
+// WebServer versions. The names match Arduino WebServer / ESPAsyncWebServer on purpose, so they're
+// namespaced rather than renamed.
+namespace psychic
+{
+
 // curl-like logging middleware
 #ifdef ARDUINO
 class LoggingMiddleware : public PsychicMiddleware
@@ -96,5 +104,15 @@ class CorsMiddleware : public PsychicMiddleware
     bool _credentials = true;
     uint32_t _maxAge = 86400;
 };
+
+} // namespace psychic
+
+// Lets existing code keep using the plain names. A file that also includes Arduino's WebServer.h gets
+// a compile error for the ambiguous name instead of the silent link-time mix-up described above.
+#ifndef PSYCHIC_NO_GLOBAL_MIDDLEWARE_NAMES
+using psychic::AuthenticationMiddleware;
+using psychic::CorsMiddleware;
+using psychic::LoggingMiddleware;
+#endif
 
 #endif
